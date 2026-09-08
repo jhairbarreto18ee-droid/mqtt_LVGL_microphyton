@@ -1,15 +1,31 @@
 import network
 import time
 import security
-import machine 
+import machine
 from ubinascii import hexlify
 from umqtt.simple import MQTTClient
 #from wifi_manager  import conectar_wifi
 
 
+#pines fisicos e interrupcion por flanco
+pir = machine.Pin(0, machine.Pin.IN,machine.Pin.PULL_UP)
 
-
-
+#fuciones 
+def handle_interrupt(pir):
+    try:
+    # Envía el paquete DISCONNECT al broker
+        client.disconnect() 
+        print("MQTT: Desconectado con éxito.")
+    except Exception as e:
+        print("MQTT: Error al desconectar:", e)
+        
+    wlan = network.WLAN(network.STA_IF)    
+    if wlan.isconnected():
+    # Rompe la conexión con el router
+        wlan.disconnect() 
+    # Apaga el chip de radio Wi-Fi
+        wlan.active(False) 
+        print("Wi-Fi: Interfaz apagada correctamente.")
 
 def conectar_wifi(ssid, password):
     # Creamos el objeto de interfaz de estación
@@ -64,6 +80,8 @@ def conectar_mqtt():
 # 3. Programa Principal
 client = conectar_mqtt()
 
+pir.irq(trigger=machine.Pin.IRQ_RISING, handler=handle_interrupt)#habilita interrupcion por pin fisico
+
 while True:
     try:
         # Simulamos una lectura de sensor
@@ -77,5 +95,5 @@ while True:
         time.sleep(5)
         
     except OSError as e:
-        print("Error en el bucle, intentando reconectar...")
-        client = conectar_mqtt()
+        print("DESCONECTADO!!!")
+        #client = conectar_mqtt()
