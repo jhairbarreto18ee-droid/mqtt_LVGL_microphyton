@@ -44,10 +44,10 @@ print('red de enlace:',security.WIFImanager_SSID)
 conectar_wifi(security.WIFImanager_SSID,security.WIFImanager_PASS)
 
 # 2. Configuración MQTT
-mqtt_server = "broker.hivemq.com"
-client_id = "esp32oaxte"#hexlify(machine.unique_id()) # Generamos ID único basado en la MAC
+mqtt_server = security.WIFImanager_brokermqtt
+client_id =security.WIFImanager_mqttid#hexlify(machine.unique_id()) # Generamos ID único basado en la MAC
 print('client_id:',client_id )
-topic_pub = b"jhairdim" 
+topic_pub = security.WIFImanager_topic
 
 def conectar_mqtt():
     try:
@@ -59,7 +59,7 @@ def conectar_mqtt():
     except OSError as e:
         print("Error al conectar. Reiniciando...")
         time.sleep(5)
-        #machine.reset()
+        machine.reset()
 
 # 3. Programa Principal
 client = conectar_mqtt()
