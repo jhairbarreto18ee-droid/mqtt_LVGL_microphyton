@@ -47,7 +47,6 @@ def conectar_mqtt():
         return client
     except OSError as e:
         print("Error al conectar. Reiniciando...")
-        time.sleep(5)
         #machine.reset()
 
 # 3. Programa Principal
@@ -69,4 +68,6 @@ while True:
         
     except OSError as e:
         print("DESCONECTADO!!!")
+        time.sleep(5)
+        break
         #client = conectar_mqtt()
