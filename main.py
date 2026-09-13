@@ -7,10 +7,15 @@ from umqtt.simple import MQTTClient
 import wifi_manager
 
 
-#pines fisicos e interrupcion por flanco
+#pines fisicos e interrupcion externa
 pir = machine.Pin(0, machine.Pin.IN,machine.Pin.PULL_UP)
 
-#fuciones 
+#pines fisicos para leds
+verde=machine.Pin(16, machine.Pin.OUT)
+
+verde.on()
+
+#fucion de interrupcion externa
 def handle_interrupt(pir):
     try:
     # Envía el paquete DISCONNECT al broker
@@ -28,7 +33,7 @@ def handle_interrupt(pir):
         print("Wi-Fi: Interfaz apagada correctamente.")
 
 
-# Uso de la función wifi manager
+# Uso de la función wifi manager para conectarse
 print('red de enlace:',security.WIFImanager_SSID)
 wifi_manager.conectar_wifi(security.WIFImanager_SSID,security.WIFImanager_PASS)
 
@@ -63,6 +68,9 @@ while True:
         
         # Publicamos el mensaje
         client.publish(topic_pub, mensaje)
+        verde.off()
+        time.sleep_ms(500)
+        verde.on()
         
         time.sleep(5)
         
