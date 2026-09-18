@@ -1,19 +1,47 @@
-import network
-import time
-import security
+import lvgl as lv
+import lv_utils
+from display_driver import disp, disp_drv, touch
+
+import figurasmias
 import machine
+import os
+import utime,time
+import gc
+
+import network
+import security
 from ubinascii import hexlify
 from umqtt.simple import MQTTClient
 import wifi_manager
 
-
 #pines fisicos e interrupcion externa
 pir = machine.Pin(0, machine.Pin.IN,machine.Pin.PULL_UP)
 
-#pines fisicos para leds
+#pines fisicos para led
 verde=machine.Pin(16, machine.Pin.OUT)
 
 verde.on()
+gc.enable()
+
+#interrupt for touch (slider widget)
+def slider_event_cb(evt):
+    slider = evt.get_target_obj()
+
+    # Refresh the text
+    label.set_text(str(slider.get_value()))
+    meter.set_line_needle_value(linea,70,(slider.get_value()))#tamaño de linea, valor en el medidor
+    #label.set_text(str(lv_slider_get_value(slider)))
+    #print("Free RAM:", gc.mem_free())
+    gc.collect()
+            
+    # Publicamos el mensaje
+    mensaje=str(slider.get_value())
+    client.publish(topic_pub, mensaje)
+    print(f"Publicando {mensaje} en {topic_pub}")
+    verde.off()
+    time.sleep_ms(500)
+    verde.on()
+    gc.collect()
 
 #fucion de interrupcion externa
 def handle_interrupt(pir):
@@ -31,6 +59,15 @@ def handle_interrupt(pir):
     # Apaga el chip de radio Wi-Fi
         wlan.active(False) 
         print("Wi-Fi: Interfaz apagada correctamente.")
+
+scr,slider,label,meter,linea=figurasmias.figura_slider(slider_event_cb)
+lv.screen_load(scr)#lv.screen_load(scr)
+gc.collect()
+
+
+
+
+
 
 
 # Uso de la función wifi manager para conectarse
@@ -51,8 +88,8 @@ def conectar_mqtt():
         print("¡MQTT Conectado!")
         return client
     except OSError as e:
-        print("Error al conectar. Reiniciando...")
-        #machine.reset()
+        print("Error al conectar mqtt. Reiniciando...")
+        machine.reset()
 
 # 3. Programa Principal
 client = conectar_mqtt()
@@ -62,20 +99,21 @@ pir.irq(trigger=machine.Pin.IRQ_RISING, handler=handle_interrupt)#habilita inter
 while True:
     try:
         # Simulamos una lectura de sensor
-        mensaje = b"25.4" 
+        mensaje = b"....." 
         
         print(f"Publicando {mensaje} en {topic_pub}")
-        
+        print("Free RAM:", gc.mem_free())
         # Publicamos el mensaje
         client.publish(topic_pub, mensaje)
         verde.off()
         time.sleep_ms(500)
         verde.on()
         
-        time.sleep(5)
+        time.sleep(10)
         
     except OSError as e:
         print("DESCONECTADO!!!")
         time.sleep(5)
         break
         #client = conectar_mqtt()
+
