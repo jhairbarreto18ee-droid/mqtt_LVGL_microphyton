@@ -173,7 +173,7 @@ class Ili9341_hw(st77xx.St77xx_hw):
             print("exception in ili9xxx, _madctl:",_MADCTL)
 
 class Ili9341(Ili9341_hw, st77xx.St77xx_lvgl):
-    def __init__(self, doublebuffer=True, factor=4, **kw):
+    def __init__(self, doublebuffer=False, factor=4, **kw):
         """See :obj:`Ili9341_hw` for the meaning of the parameters."""
         Ili9341_hw.__init__(self, **kw)
         st77xx.St77xx_lvgl.__init__(self, doublebuffer, factor) 
