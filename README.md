@@ -24,17 +24,3 @@ To verify whether a real internet connection exists, it uses an MQTT terminal on
 <img width="1541" height="970" alt="WhatsApp Image 2026-12-29 at 1 41 28 AM" src="https://github.com/user-attachments/assets/fb0030b1-ceb8-4a18-94d5-64e663aceb01" /> <em>Figure 5: messages sended via mqtt broker.</em>
 
 
-
-```mermaid
-flowchart LR
-    subgraph Hardware [ESP32 CYD - 2.8" Touch]
-        UI[Interfaz Gráfica LVGL] <--> Logic[Lógica MicroPython]
-        Logic <--> WiFi[Cliente Wi-Fi / MQTT]
-    end
-
-    WiFi <-->|Publica / Suscribe<br/>Topics JSON| Broker((Broker MQTT))
-    Broker <--> App[Dashboard / Cliente Remoto]
-```
-
-
-
